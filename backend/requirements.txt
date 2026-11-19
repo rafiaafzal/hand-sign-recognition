@@ -1,0 +1,11 @@
+# Dependencies to install
+
+fastapi
+uvicorn
+torch
+torchvision
+Pillow
+numpy
+python-multipart
+mediapipe
+opencv-python
