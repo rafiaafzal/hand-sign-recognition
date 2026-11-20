@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeuroSign | ASL Recognition AI</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <!-- External libs -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+
+    <!-- Page styles + logic -->
+    <link rel="stylesheet" href="css/neurosign.css">
+    <script defer src="js/neurosign.js"></script>
+</head>
+<body>
+
+    <header>
+        <div class="logo"><i data-lucide="hand"></i> NEUROSIGN AI</div>
+        <div style="font-size: 0.7rem; letter-spacing: 2px; color: var(--hologram-cyan); font-weight: 700;">
+            <span id="system-status">READY_FOR_INPUT</span>
+        </div>
+    </header>
+
+    <section class="hero" id="hero">
+        <div class="hero-info">
+            <span style="color: var(--hologram-cyan); font-weight: 700; font-size: 0.75rem; letter-spacing: 4px;">AI-POWERED INTERPRETER</span>
+            <h1>ASL GESTURE<br><span class="cyan-text">RECOGNITION</span></h1>
+            <p style="color: #94a3b8; margin: 1.5rem 0 2.5rem; max-width: 480px; line-height: 1.6;">
+                Bridging the communication gap through real-time computer vision. Upload a clear image of an ASL alphabet sign to translate it instantly.
+            </p>
+            <button class="btn btn-active" onclick="document.getElementById('app').scrollIntoView({behavior:'smooth'})">
+                Launch Interpreter <i data-lucide="arrow-right"></i>
+            </button>
+        </div>
+
+        <div id="hologram-canvas-container">
+            <div class="emitter-base"></div>
+        </div>
+    </section>
+
+    <main class="app-container" id="app">
+        <div class="glass-panel">
+            <div class="feed-window" id="display-container">
+                <div class="scanline"></div>
+                <video id="webcam" autoplay playsinline style="display: none;"></video>
+                <img id="preview-img" style="display: none;" alt="Upload Preview">
+            </div>
+            
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+                <input type="file" id="file-input" accept="image/jpeg,image/png">
+                <button class="btn" id="upload-btn"><i data-lucide="upload"></i> Upload Image</button>
+                <button class="btn" id="camera-btn"><i data-lucide="video"></i> Use Camera</button>
+            </div>
+        </div>
+
+        <aside class="glass-panel" style="display: flex; flex-direction: column; justify-content: center;">
+            <div class="status-box">
+                <p class="output-label">RECOGNIZED LETTER</p>
+                <div class="sign-display" id="sign-val">_</div>
+            </div>
+        </aside>
+    </main>
+
+</body>
+</html>
