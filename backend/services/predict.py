@@ -1,0 +1,74 @@
+import io
+import os
+import sys
+import torch
+import numpy as np
+from fastapi import UploadFile, HTTPException
+from PIL import Image, ImageDraw
+import mediapipe as mp
+from mediapipe.tasks import python
+from mediapipe.tasks.python import vision
+
+# Core Singletons
+_MODEL = None
+_LABELS = None
+_DETECTOR = None
+
+# Static Topology Links for the Drawing Engine
+HAND_LINKS = [
+    (0, 1), (1, 2), (2, 3), (3, 4),
+    (0, 5), (5, 6), (6, 7), (7, 8),
+    (5, 9), (9, 10), (10, 11), (11, 12),
+    (9, 13), (13, 14), (14, 15), (15, 16),
+    (13, 17), (17, 18), (18, 19), (19, 20),
+    (0, 17)
+]
+
+def _init_systems():
+    """Safely mounts model weights and detector graph exactly once"""
+    global _MODEL, _LABELS, _DETECTOR
+    if _MODEL is not None:
+        return
+
+    # 1. Initialize High-Precision Task Graph
+    task_p = os.path.abspath("backend/model/config/hand_landmarker.task")
+    if not os.path.exists(task_p):
+        raise RuntimeError(f"MediaPipe task file not found at: {task_p}")
+        
+    base_options = python.BaseOptions(model_asset_path=task_p)
+    options = vision.HandLandmarkerOptions(base_options=base_options, num_hands=1)
+    _DETECTOR = vision.HandLandmarker.create_from_options(options)
+
+def render_skeleton_art(lms, should_mirror=False, size=100):
+    """Digitally reconstructs geometry and optionally mirrors to right-hand orientation"""
+    # Perform coordinate space projection
+    xs = [lm.x for lm in lms]
+    ys = [lm.y for lm in lms]
+    
+    xmin, xmax = min(xs), max(xs)
+    ymin, ymax = min(ys), max(ys)
+    
+    side = max((xmax - xmin), (ymax - ymin)) * 1.3
+    midx, midy = (xmin + xmax) / 2, (ymin + ymax) / 2
+    
+    canvas = Image.new("RGB", (size, size), (0, 0, 0))
+    draw = ImageDraw.Draw(canvas)
+    
+    pts = []
+    for lm in lms:
+        lx = (lm.x - midx) / side + 0.5
+        ly = (lm.y - midy) / side + 0.5
+        
+        # KEY FIX: If left hand, flip the X position to match RIGHT hand domain
+        if should_mirror:
+            lx = 1.0 - lx
+            
+        pts.append((int(lx * size), int(ly * size)))
+        
+    for s, e in HAND_LINKS:
+        draw.line([pts[s], pts[e]], fill=(255, 255, 255), width=3)
+        
+    for pt in pts:
+        draw.ellipse([pt[0] - 2, pt[1] - 2, pt[0] + 2, pt[1] + 2], fill=(255, 255, 255))
+        
+    return canvas
