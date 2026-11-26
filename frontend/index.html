@@ -20,6 +20,9 @@
 </head>
 <body>
 
+    <div id="cursor-dot"></div>
+    <div id="cursor-ring"></div>
+
     <header>
         <div class="logo"><i data-lucide="hand"></i> NEUROSIGN AI</div>
         <div style="font-size: 0.7rem; letter-spacing: 2px; color: var(--hologram-cyan); font-weight: 700;">
@@ -50,6 +53,10 @@
                 <div class="scanline"></div>
                 <video id="webcam" autoplay playsinline style="display: none;"></video>
                 <img id="preview-img" style="display: none;" alt="Upload Preview">
+                <div id="cam-overlay" style="position:absolute; inset:0; background: rgba(0,0,0,0.7); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:15px; backdrop-filter: blur(4px);">
+                    <i data-lucide="upload-cloud" style="width:48px; height:48px; color: var(--hologram-cyan); opacity: 0.5;"></i>
+                    <p style="color: #94a3b8; font-size: 0.9rem; font-weight: 500;">AWAITING IMAGE UPLOAD</p>
+                </div>
             </div>
             
             <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
@@ -63,6 +70,18 @@
             <div class="status-box">
                 <p class="output-label">RECOGNIZED LETTER</p>
                 <div class="sign-display" id="sign-val">_</div>
+                
+                <p class="output-label" style="margin-top: 1.5rem;">ANALYSIS STATUS</p>
+                <div class="confidence-indicator" id="conf-container" style="visibility: hidden;">
+                    <div id="status-dot" style="width: 8px; height: 8px; border-radius: 50%; background: var(--hologram-cyan); animation: pulse 2s infinite;"></div>
+                    <span id="conf-val">0% Accuracy</span>
+                </div>
+            </div>
+            
+            <div style="margin-top: 3rem; padding: 1.5rem; border: 1px solid rgba(255,255,255,0.05); background: rgba(0,0,0,0.1); border-radius: 12px;">
+                <p style="font-size: 0.7rem; color: #64748b; line-height: 1.5;">
+                    <i data-lucide="info" style="width: 12px; height: 12px; vertical-align: middle;"></i> Position your hand clearly with good lighting for clinical-grade precision.
+                </p>
             </div>
         </aside>
     </main>
